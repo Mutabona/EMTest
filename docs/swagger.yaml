@@ -1,0 +1,303 @@
+basePath: /api/v1
+definitions:
+  contracts.CreateSubscriptionRequest:
+    properties:
+      end_date:
+        type: string
+      price:
+        type: integer
+      service_name:
+        type: string
+      start_date:
+        type: string
+      user_id:
+        type: string
+    type: object
+  contracts.SubscriptionDTO:
+    properties:
+      end_date:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      price:
+        type: integer
+      start_date:
+        type: string
+      user_id:
+        type: string
+    type: object
+  contracts.SubscriptionPaginatedResponse:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/contracts.SubscriptionDTO'
+        type: array
+      has_next:
+        type: boolean
+      has_prev:
+        type: boolean
+      total:
+        type: integer
+    type: object
+  contracts.UpdateSubscriptionRequest:
+    properties:
+      end_date:
+        type: string
+      service_name:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: API для управления подписками
+  title: Subscription Service API
+  version: 1.0.0
+paths:
+  /subscriptions:
+    get:
+      consumes:
+      - application/json
+      description: Возвращает список подписок с пагинацией и фильтрами.
+      parameters:
+      - default: 1
+        description: Номер страницы
+        in: query
+        minimum: 1
+        name: page
+        required: true
+        type: integer
+      - default: 10
+        description: Размер страницы
+        in: query
+        maximum: 100
+        minimum: 1
+        name: page_size
+        required: true
+        type: integer
+      - description: Дата начала после
+        in: query
+        name: started_after
+        type: string
+      - description: Дата начала до
+        in: query
+        name: started_before
+        type: string
+      - description: Дата окончания после
+        in: query
+        name: ended_after
+        type: string
+      - description: Дата окончания до
+        in: query
+        name: ended_before
+        type: string
+      - description: Цена выше
+        in: query
+        name: price_above
+        type: integer
+      - description: Цена ниже
+        in: query
+        name: price_below
+        type: integer
+      - description: ID пользователя
+        format: uuid
+        in: query
+        name: user_id
+        type: string
+      - description: Название подписки
+        in: query
+        name: service_name
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/contracts.SubscriptionPaginatedResponse'
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Список подписок
+      tags:
+      - subscriptions
+    post:
+      consumes:
+      - application/json
+      description: Создаёт новую подписку.
+      parameters:
+      - description: Данные подписки
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/contracts.CreateSubscriptionRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Создать подписку
+      tags:
+      - subscriptions
+  /subscriptions/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Удаляет подписку по ID.
+      parameters:
+      - description: ID подписки (UUID)
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Удалить подписку
+      tags:
+      - subscriptions
+    get:
+      consumes:
+      - application/json
+      description: Возвращает данные подписки по ID.
+      parameters:
+      - description: ID подписки (UUID)
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/contracts.SubscriptionDTO'
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+        "404":
+          description: Not Found
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Получить подписку по ID
+      tags:
+      - subscriptions
+    patch:
+      consumes:
+      - application/json
+      description: Обновляет существующую подписку по ID.
+      parameters:
+      - description: ID подписки (UUID)
+        format: uuid
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Данные для обновления
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/contracts.UpdateSubscriptionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+        "404":
+          description: Not Found
+          schema:
+            type: string
+        "409":
+          description: Conflict
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Обновить подписку
+      tags:
+      - subscriptions
+  /subscriptions/cost:
+    get:
+      consumes:
+      - application/json
+      description: Возвращает суммарную стоимость подписок с фильтрами.
+      parameters:
+      - description: Дата начала расчётного периода
+        in: query
+        name: date_from
+        type: string
+      - description: Дата конца расчётного периода
+        in: query
+        name: date_to
+        type: string
+      - description: ID пользователя
+        format: uuid
+        in: query
+        name: user_id
+        type: string
+      - description: Название подписки
+        in: query
+        name: service_name
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              type: integer
+            type: array
+        "400":
+          description: Bad Request
+          schema:
+            type: string
+        "500":
+          description: Internal Server Error
+          schema:
+            type: string
+      summary: Получение суммарной стоимости подписок с фильтром
+      tags:
+      - subscriptions
+swagger: "2.0"
